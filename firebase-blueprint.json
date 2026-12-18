@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "SurveyResponse": {
+      "title": "SurveyResponse",
+      "description": "Respon survei kepuasan orang tua/wali murid terhadap layanan UPT SD Negeri 029 Bentenna Tahun 2026.",
+      "type": "object",
+      "properties": {
+        "namaOrangTua": {
+          "type": "string",
+          "description": "Nama orang tua/wali murid (opsional, boleh kosong).",
+          "maxLength": 120
+        },
+        "kelasAnak": {
+          "type": "string",
+          "description": "Kelas peserta didik di UPT SD Negeri 029 Bentenna.",
+          "enum": ["Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4", "Kelas 5", "Kelas 6"]
+        },
+        "hubungan": {
+          "type": "string",
+          "description": "Hubungan responden dengan peserta didik.",
+          "enum": ["Ayah", "Ibu", "Wali murid"]
+        },
+        "scores": {
+          "type": "object",
+          "description": "Peta skor 1-5 untuk 25 pernyataan survei (q1 sampai q25)."
+        },
+        "totalSkor": {
+          "type": "number",
+          "description": "Total skor mentah responden dari 25 butir (rentang 25 sampai 125)."
+        },
+        "indeksResponden": {
+          "type": "number",
+          "description": "Indeks kepuasan responden = (totalSkor / 125) * 100 (rentang 20 sampai 100)."
+        },
+        "kelebihan": {
+          "type": "string",
+          "description": "Jawaban terbuka E.1 mengenai kelebihan atau hal positif layanan sekolah.",
+          "maxLength": 1000
+        },
+        "perluDiperbaiki": {
+          "type": "string",
+          "description": "Jawaban terbuka E.2 mengenai hal yang masih perlu diperbaiki atau ditingkatkan.",
+          "maxLength": 1000
+        },
+        "harapan": {
+          "type": "string",
+          "description": "Jawaban terbuka E.3 mengenai harapan terhadap layanan pendidikan tahun mendatang.",
+          "maxLength": 1000
+        },
+        "saranLainnya": {
+          "type": "string",
+          "description": "Jawaban terbuka E.4 mengenai saran atau masukan lainnya.",
+          "maxLength": 1000
+        },
+        "kepuasanKeseluruhan": {
+          "type": "string",
+          "description": "Penilaian umum F.1 terhadap keseluruhan layanan sekolah.",
+          "enum": ["Sangat Puas", "Puas", "Cukup Puas", "Kurang Puas", "Tidak Puas"]
+        },
+        "rekomendasi": {
+          "type": "string",
+          "description": "Kesediaan F.2 merekomendasikan UPT SD Negeri 029 Bentenna kepada masyarakat.",
+          "enum": ["Ya", "Ragu-ragu", "Tidak"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pengiriman survei menggunakan serverTimestamp."
+        }
+      },
+      "required": [
+        "namaOrangTua",
+        "kelasAnak",
+        "hubungan",
+        "scores",
+        "totalSkor",
+        "indeksResponden",
+        "kelebihan",
+        "perluDiperbaiki",
+        "harapan",
+        "saranLainnya",
+        "kepuasanKeseluruhan",
+        "rekomendasi",
+        "createdAt"
+      ]
+    },
+    "FollowUpPlan": {
+      "title": "FollowUpPlan",
+      "description": "Item Rencana Tindak Lanjut (Bagian H) yang disusun oleh pihak sekolah berdasarkan hasil survei.",
+      "type": "object",
+      "properties": {
+        "aspek": {
+          "type": "string",
+          "description": "Aspek pelayanan yang perlu ditingkatkan.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "rencana": {
+          "type": "string",
+          "description": "Rencana tindak lanjut perbaikan mutu sekolah.",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "penanggungJawab": {
+          "type": "string",
+          "description": "Pihak atau guru penanggung jawab pelaksanaan.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "waktu": {
+          "type": "string",
+          "description": "Target waktu pelaksanaan dan evaluasi.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "description": "Status pelaksanaan rencana tindak lanjut.",
+          "enum": ["Direncanakan", "Berjalan", "Selesai"]
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID admin yang membuat rencana tindak lanjut.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan rencana (serverTimestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir rencana (serverTimestamp)."
+        }
+      },
+      "required": [
+        "aspek",
+        "rencana",
+        "penanggungJawab",
+        "waktu",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SurveySettings": {
+      "title": "SurveySettings",
+      "description": "Pengaturan publik survei seperti status aktif, nama kepala sekolah, dan tanggal pengantar.",
+      "type": "object",
+      "properties": {
+        "isOpen": {
+          "type": "boolean",
+          "description": "Menandakan apakah pengisian survei sedang dibuka."
+        },
+        "namaKepalaSekolah": {
+          "type": "string",
+          "description": "Nama Kepala UPT SD Negeri 029 Bentenna untuk pengantar dan laporan cetak.",
+          "maxLength": 120
+        },
+        "nipKepalaSekolah": {
+          "type": "string",
+          "description": "NIP Kepala Sekolah (opsional).",
+          "maxLength": 50
+        },
+        "tanggalPengantar": {
+          "type": "string",
+          "description": "Tanggal pengantar survei, misal Bentenna, Desember 2026.",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan pengaturan (serverTimestamp)."
+        }
+      },
+      "required": [
+        "isOpen",
+        "namaKepalaSekolah",
+        "nipKepalaSekolah",
+        "tanggalPengantar",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar pengguna yang memiliki hak akses admin sekolah.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Alamat email admin sekolah.",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Peran admin.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu penambahan admin."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/survey_responses/{responseId}": {
+      "schema": { "$ref": "#/entities/SurveyResponse" },
+      "description": "Menyimpan jawaban survei kepuasan dari orang tua/wali murid. Hanya dapat dikirim (create) secara publik dengan validasi ketat, dan hanya dapat dibaca/dihapus oleh admin sekolah."
+    },
+    "/follow_up_plans/{planId}": {
+      "schema": { "$ref": "#/entities/FollowUpPlan" },
+      "description": "Menyimpan daftar Rencana Tindak Lanjut (Bagian H) yang dikelola oleh admin sekolah."
+    },
+    "/survey_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SurveySettings" },
+      "description": "Menyimpan pengaturan survei (dokumen default) yang dapat dibaca responden untuk informasi kop/status dan diubah hanya oleh admin sekolah."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Menyimpan daftar UID admin sekolah tambahan untuk RBAC."
+    }
+  }
+}

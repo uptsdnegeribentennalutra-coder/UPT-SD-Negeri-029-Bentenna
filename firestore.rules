@@ -1,0 +1,212 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'uptsdnegeribentennalutra@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidScore(val) {
+      return val is int && val >= 1 && val <= 5;
+    }
+
+    function scoreSum(s) {
+      return s.q1 + s.q2 + s.q3 + s.q4 + s.q5
+        + s.q6 + s.q7 + s.q8 + s.q9 + s.q10 + s.q11
+        + s.q12 + s.q13 + s.q14 + s.q15
+        + s.q16 + s.q17 + s.q18 + s.q19 + s.q20
+        + s.q21 + s.q22 + s.q23 + s.q24 + s.q25;
+    }
+
+    function isValidScoreMap(scores) {
+      return scores is map
+        && scores.keys().hasAll([
+          'q1', 'q2', 'q3', 'q4', 'q5',
+          'q6', 'q7', 'q8', 'q9', 'q10', 'q11',
+          'q12', 'q13', 'q14', 'q15',
+          'q16', 'q17', 'q18', 'q19', 'q20',
+          'q21', 'q22', 'q23', 'q24', 'q25'
+        ])
+        && scores.keys().hasOnly([
+          'q1', 'q2', 'q3', 'q4', 'q5',
+          'q6', 'q7', 'q8', 'q9', 'q10', 'q11',
+          'q12', 'q13', 'q14', 'q15',
+          'q16', 'q17', 'q18', 'q19', 'q20',
+          'q21', 'q22', 'q23', 'q24', 'q25'
+        ])
+        && isValidScore(scores.q1) && isValidScore(scores.q2) && isValidScore(scores.q3) && isValidScore(scores.q4) && isValidScore(scores.q5)
+        && isValidScore(scores.q6) && isValidScore(scores.q7) && isValidScore(scores.q8) && isValidScore(scores.q9) && isValidScore(scores.q10) && isValidScore(scores.q11)
+        && isValidScore(scores.q12) && isValidScore(scores.q13) && isValidScore(scores.q14) && isValidScore(scores.q15)
+        && isValidScore(scores.q16) && isValidScore(scores.q17) && isValidScore(scores.q18) && isValidScore(scores.q19) && isValidScore(scores.q20)
+        && isValidScore(scores.q21) && isValidScore(scores.q22) && isValidScore(scores.q23) && isValidScore(scores.q24) && isValidScore(scores.q25);
+    }
+
+    function isSurveyOpen() {
+      return !exists(/databases/$(database)/documents/survey_settings/default)
+        || get(/databases/$(database)/documents/survey_settings/default).data.isOpen == true;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSurveyResponse(data) {
+      return data.keys().hasAll([
+          'namaOrangTua', 'kelasAnak', 'hubungan', 'scores',
+          'totalSkor', 'indeksResponden', 'kelebihan', 'perluDiperbaiki',
+          'harapan', 'saranLainnya', 'kepuasanKeseluruhan', 'rekomendasi', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'namaOrangTua', 'kelasAnak', 'hubungan', 'scores',
+          'totalSkor', 'indeksResponden', 'kelebihan', 'perluDiperbaiki',
+          'harapan', 'saranLainnya', 'kepuasanKeseluruhan', 'rekomendasi', 'createdAt'
+        ])
+        && data.namaOrangTua is string && data.namaOrangTua.size() <= 120
+        && data.kelasAnak is string && data.kelasAnak.size() <= 20 && data.kelasAnak in ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6']
+        && data.hubungan is string && data.hubungan.size() <= 20 && data.hubungan in ['Ayah', 'Ibu', 'Wali murid']
+        && isValidScoreMap(data.scores)
+        && data.totalSkor is int && data.totalSkor >= 25 && data.totalSkor <= 125 && data.totalSkor == scoreSum(data.scores)
+        && data.indeksResponden is number && data.indeksResponden >= 20 && data.indeksResponden <= 100
+        && data.indeksResponden >= (data.totalSkor * 0.8) - 0.01 && data.indeksResponden <= (data.totalSkor * 0.8) + 0.01
+        && data.kelebihan is string && data.kelebihan.size() <= 1000
+        && data.perluDiperbaiki is string && data.perluDiperbaiki.size() <= 1000
+        && data.harapan is string && data.harapan.size() <= 1000
+        && data.saranLainnya is string && data.saranLainnya.size() <= 1000
+        && data.kepuasanKeseluruhan is string && data.kepuasanKeseluruhan.size() <= 20 && data.kepuasanKeseluruhan in ['Sangat Puas', 'Puas', 'Cukup Puas', 'Kurang Puas', 'Tidak Puas']
+        && data.rekomendasi is string && data.rekomendasi.size() <= 20 && data.rekomendasi in ['Ya', 'Ragu-ragu', 'Tidak']
+        && data.createdAt == request.time;
+    }
+
+    function isValidFollowUpPlan(data) {
+      return data.keys().hasAll([
+          'aspek', 'rencana', 'penanggungJawab', 'waktu', 'status',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'aspek', 'rencana', 'penanggungJawab', 'waktu', 'status',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.aspek is string && data.aspek.size() >= 1 && data.aspek.size() <= 200
+        && data.rencana is string && data.rencana.size() >= 1 && data.rencana.size() <= 600
+        && data.penanggungJawab is string && data.penanggungJawab.size() >= 1 && data.penanggungJawab.size() <= 150
+        && data.waktu is string && data.waktu.size() >= 1 && data.waktu.size() <= 100
+        && data.status is string && data.status.size() <= 20 && data.status in ['Direncanakan', 'Berjalan', 'Selesai']
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSurveySettings(data) {
+      return data.keys().hasAll([
+          'isOpen', 'namaKepalaSekolah', 'nipKepalaSekolah', 'tanggalPengantar', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'isOpen', 'namaKepalaSekolah', 'nipKepalaSekolah', 'tanggalPengantar', 'updatedAt'
+        ])
+        && data.isOpen is bool
+        && data.namaKepalaSekolah is string && data.namaKepalaSekolah.size() <= 120
+        && data.nipKepalaSekolah is string && data.nipKepalaSekolah.size() <= 50
+        && data.tanggalPengantar is string && data.tanggalPengantar.size() >= 1 && data.tanggalPengantar.size() <= 80
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role is string && data.role.size() <= 20 && data.role == 'admin'
+        && data.createdAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Survey Responses: Public write-only submission when survey is open; strictly admin-only read/list/delete; immutable
+    match /survey_responses/{responseId} {
+      allow create: if isValidId(responseId)
+        && isValidSurveyResponse(incoming())
+        && isSurveyOpen();
+      allow get: if isAdmin() && isValidId(responseId);
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(responseId);
+    }
+
+    // 2. Follow-Up Plans (Bagian H: Rencana Tindak Lanjut): Strictly admin-only
+    match /follow_up_plans/{planId} {
+      allow get: if isAdmin() && isValidId(planId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(planId)
+        && isValidFollowUpPlan(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(planId)
+        && isValidFollowUpPlan(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'aspek', 'rencana', 'penanggungJawab', 'waktu', 'status', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(planId);
+    }
+
+    // 3. Survey Settings: Single public document 'default' readable by respondents, writable only by admins
+    match /survey_settings/{settingId} {
+      allow get: if settingId == 'default';
+      allow list: if false;
+      allow create: if isAdmin()
+        && settingId == 'default'
+        && isValidSurveySettings(incoming());
+      allow update: if isAdmin()
+        && settingId == 'default'
+        && isValidSurveySettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'isOpen', 'namaKepalaSekolah', 'nipKepalaSekolah', 'tanggalPengantar', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 4. Admins Registry: Managed exclusively by bootstrapped school admin
+    match /admins/{adminUid} {
+      allow get: if isAdmin() && isValidId(adminUid);
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(adminUid);
+    }
+  }
+}

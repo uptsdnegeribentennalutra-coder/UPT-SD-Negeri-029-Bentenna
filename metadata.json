@@ -1,0 +1,6 @@
+{
+  "name": "Survei Kepuasan Orang Tua - UPT SD Negeri 029 Bentenna 2026",
+  "description": "Tautan resmi survei kepuasan orang tua dan wali murid terhadap layanan sekolah UPT SD Negeri 029 Bentenna, Kabupaten Luwu Utara Tahun 2026, dilengkapi dasbor rekapitulasi Indeks Kepuasan dan Rencana Tindak Lanjut.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
